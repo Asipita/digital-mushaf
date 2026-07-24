@@ -3,8 +3,7 @@ import { Seo } from '@/components/seo'
 import { Chapter, ChapterByVerse } from '@/schema/interfaces'
 import { convertToArabic } from '@asipita/number-to-arabic'
 import { Reem_Kufi_Ink } from 'next/font/google'
-import { useRouter } from 'next/router'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChapterPickerItem } from '@/components/navbar'
 
 type ReaderTheme = 'light' | 'sepia' | 'dark'
@@ -52,7 +51,6 @@ export default function Chapter({
   chapterInfo: Chapter
   chapters: ChapterPickerItem[]
 }) {
-  const router = useRouter()
   const { verses } = chapter
   const quranPages = useMemo<QuranPage[]>(() => {
     const pages = new Map<number, ChapterByVerse['verses']>()
@@ -83,8 +81,6 @@ export default function Chapter({
   const [jumpVerse, setJumpVerse] = useState('1')
   const revelationPlace =
     chapterInfo.revelation_place[0].toUpperCase() + chapterInfo.revelation_place.slice(1)
-  const previousChapter = chapterInfo.id > 1 ? chapterInfo.id - 1 : null
-  const nextChapter = chapterInfo.id < 114 ? chapterInfo.id + 1 : null
   const currentPageIndex = quranPages.findIndex(
     (page) => page.pageNumber === currentPageNumber,
   )
@@ -203,34 +199,6 @@ export default function Chapter({
     return () => observer.disconnect()
   }, [chapterInfo.id, currentPageNumber])
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-      if (
-        target &&
-        ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(target.tagName)
-      ) {
-        return
-      }
-
-      if (event.key === 'ArrowLeft' && nextChapter) {
-        router.push(`/${nextChapter}`)
-      }
-
-      if (event.key === 'ArrowRight' && previousChapter) {
-        router.push(`/${previousChapter}`)
-      }
-
-      if (event.key === '/') {
-        event.preventDefault()
-        document.getElementById('jump-ayah')?.focus()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [nextChapter, previousChapter, router])
-
   const updateSettings = (partialSettings: Partial<ReaderSettings>) => {
     setSettings((currentSettings) => ({ ...currentSettings, ...partialSettings }))
   }
@@ -249,14 +217,60 @@ export default function Chapter({
     }, 80)
   }
 
-  const goToQuranPage = (pageNumber: number) => {
-    const nextPage = quranPages.find((page) => page.pageNumber === pageNumber)
-    if (!nextPage) return
+  const goToQuranPage = useCallback(
+    (pageNumber: number) => {
+      const nextPage = quranPages.find((page) => page.pageNumber === pageNumber)
+      if (!nextPage) return
 
-    setCurrentPageNumber(nextPage.pageNumber)
-    setActiveVerse(nextPage.verses[0]?.verse_number ?? activeVerse)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+      setCurrentPageNumber(nextPage.pageNumber)
+      setActiveVerse(nextPage.verses[0]?.verse_number ?? 1)
+      document
+        .getElementById('reader-page-controls')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+    [quranPages],
+  )
+
+  const goToPreviousQuranPage = useCallback(() => {
+    if (!previousQuranPage) return
+    goToQuranPage(previousQuranPage.pageNumber)
+  }, [goToQuranPage, previousQuranPage])
+
+  const goToNextQuranPage = useCallback(() => {
+    if (!nextQuranPage) return
+    goToQuranPage(nextQuranPage.pageNumber)
+  }, [goToQuranPage, nextQuranPage])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(target.tagName)
+      ) {
+        return
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        goToNextQuranPage()
+      }
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        goToPreviousQuranPage()
+      }
+
+      if (event.key === '/') {
+        event.preventDefault()
+        setSettingsOpen(true)
+        window.setTimeout(() => document.getElementById('jump-ayah')?.focus(), 0)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [goToNextQuranPage, goToPreviousQuranPage])
 
   const toggleBookmark = (verseNumber: number, text: string) => {
     setBookmarks((currentBookmarks) => {
@@ -351,13 +365,13 @@ export default function Chapter({
         type="article"
       />
 
-      <main className="px-3 py-4 sm:px-6 sm:py-10">
+      <main className="px-3 pb-28 pt-4 sm:px-6 sm:pb-32 sm:pt-10">
         <article className="mx-auto max-w-4xl">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="fixed bottom-4 left-4 z-30 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--accent)] shadow-lg transition hover:border-[var(--accent)]"
+              className="fixed bottom-20 left-4 z-30 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--accent)] shadow-lg transition hover:border-[var(--accent)] sm:bottom-24"
             >
               Reader settings
             </button>
@@ -380,13 +394,14 @@ export default function Chapter({
             </p>
           </header>
 
-          <nav className="mb-4 grid gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm sm:grid-cols-[auto_1fr_auto] sm:items-center">
+          <nav
+            id="reader-page-controls"
+            className="scroll-mt-20 mb-4 grid gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm sm:grid-cols-[auto_1fr_auto] sm:items-center"
+          >
             <button
               type="button"
               disabled={!previousQuranPage}
-              onClick={() =>
-                previousQuranPage && goToQuranPage(previousQuranPage.pageNumber)
-              }
+              onClick={goToPreviousQuranPage}
               className="h-10 rounded-md border border-[var(--line)] px-4 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Previous page
@@ -417,7 +432,7 @@ export default function Chapter({
             <button
               type="button"
               disabled={!nextQuranPage}
-              onClick={() => nextQuranPage && goToQuranPage(nextQuranPage.pageNumber)}
+              onClick={goToNextQuranPage}
               className="h-10 rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next page
@@ -484,6 +499,33 @@ export default function Chapter({
             )}
           </section>
         </article>
+
+        <nav className="fixed inset-x-3 bottom-4 z-20 mx-auto grid max-w-md grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/95 p-2 text-[var(--ink)] shadow-xl backdrop-blur sm:bottom-5">
+          <button
+            type="button"
+            disabled={!previousQuranPage}
+            onClick={goToPreviousQuranPage}
+            className="h-10 rounded-md border border-[var(--line)] px-3 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+          <div className="min-w-20 text-center">
+            <p className="text-xs font-semibold text-[var(--accent)]">
+              Page {currentQuranPage.pageNumber}
+            </p>
+            <p className="text-[11px] text-[var(--muted)]">
+              {currentPageIndex + 1}/{quranPages.length}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!nextQuranPage}
+            onClick={goToNextQuranPage}
+            className="h-10 rounded-md bg-[var(--accent)] px-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </nav>
 
         <SettingsOverlay
           activeVerse={activeVerse}
