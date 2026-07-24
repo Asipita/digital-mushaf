@@ -396,18 +396,9 @@ export default function Chapter({
 
           <nav
             id="reader-page-controls"
-            className="scroll-mt-20 mb-4 grid gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm sm:grid-cols-[auto_1fr_auto] sm:items-center"
+            className="scroll-mt-20 mb-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3 text-center shadow-sm"
           >
-            <button
-              type="button"
-              disabled={!previousQuranPage}
-              onClick={goToPreviousQuranPage}
-              className="h-10 rounded-md border border-[var(--line)] px-4 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Previous page
-            </button>
-
-            <div className="grid gap-1 text-center">
+            <div className="mx-auto grid max-w-xs gap-1">
               <label className="text-xs font-medium text-[var(--muted)]">
                 Quran page
               </label>
@@ -428,15 +419,6 @@ export default function Chapter({
                 {chapterInfo.verses_count} ayahs
               </span>
             </div>
-
-            <button
-              type="button"
-              disabled={!nextQuranPage}
-              onClick={goToNextQuranPage}
-              className="h-10 rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next page
-            </button>
           </nav>
 
           <section
@@ -503,11 +485,11 @@ export default function Chapter({
         <nav className="fixed inset-x-3 bottom-4 z-20 mx-auto grid max-w-md grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/95 p-2 text-[var(--ink)] shadow-xl backdrop-blur sm:bottom-5">
           <button
             type="button"
-            disabled={!previousQuranPage}
-            onClick={goToPreviousQuranPage}
-            className="h-10 rounded-md border border-[var(--line)] px-3 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={!nextQuranPage}
+            onClick={goToNextQuranPage}
+            className="h-10 rounded-md bg-[var(--accent)] px-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Previous
+            Next page
           </button>
           <div className="min-w-20 text-center">
             <p className="text-xs font-semibold text-[var(--accent)]">
@@ -519,11 +501,11 @@ export default function Chapter({
           </div>
           <button
             type="button"
-            disabled={!nextQuranPage}
-            onClick={goToNextQuranPage}
-            className="h-10 rounded-md bg-[var(--accent)] px-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={!previousQuranPage}
+            onClick={goToPreviousQuranPage}
+            className="h-10 rounded-md border border-[var(--line)] px-3 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Next
+            Previous
           </button>
         </nav>
 
