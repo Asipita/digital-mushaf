@@ -16,6 +16,7 @@ test('constructs a complete ordinary page with source rows unchanged', () => {
   assert.equal(page.lines.length, 15)
   assert.deepEqual(page.lines.map((line) => line.number), Array.from({ length: 15 }, (_, index) => index + 1))
   assert.equal(page.lines[0].kind === 'ayah' && page.lines[0].words[0].unicode, 'source token 1')
+  assert.deepEqual(page.currentSurah, { chapter: 2, unicode: 'heading 2' })
 })
 
 test('puts headings before the first source word of the new surah', () => {
@@ -35,6 +36,7 @@ test('includes both surahs on a shared page and centers the completed surah line
   assert.equal(page.lines[4].kind === 'ayah' && page.lines[4].centered, true)
   assert.deepEqual(page.lines[5], { number: 6, kind: 'surah', chapter: 3, unicode: 'heading 3' })
   assert.equal(page.lines[7].kind === 'ayah' && page.lines[7].words[0].location, '3:1:1')
+  assert.deepEqual(page.currentSurah, { chapter: 2, unicode: 'heading 2' })
 })
 
 test('does not duplicate the other half of a page-spanning ayah', () => {
@@ -59,4 +61,5 @@ test('uses next-page evidence for trailing headings and never guesses the chapte
   assert.throws(() => buildReaderPage(4, input, metadata, opening), /Unresolved trailing/)
   const page = buildReaderPage(4, input, metadata, opening, following)
   assert.deepEqual(page.lines[14], { number: 15, kind: 'surah', chapter: 4, unicode: 'heading 4' })
+  assert.deepEqual(page.currentSurah, { chapter: 2, unicode: 'heading 2' })
 })

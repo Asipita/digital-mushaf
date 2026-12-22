@@ -21,7 +21,7 @@ function loadFont(family: string, url: string) {
 
 export function prepareMushafFonts(page: ProofPage): Promise<void[]> {
   const requests = [loadFont(`MushafProofV2P${page.number}`, `${fontOrigin}/hafs/v2/woff2/p${page.number}.woff2`)]
-  if (page.header || page.lines.some((line) => line.kind === 'surah')) requests.push(loadFont('MushafProofSurahNames', `${fontOrigin}/surah-names/v1/sura_names.woff2`))
+  if (page.currentSurah || page.header || page.lines.some((line) => line.kind === 'surah')) requests.push(loadFont('MushafProofSurahNames', `${fontOrigin}/surah-names/v1/sura_names.woff2`))
   if (page.lines.some((line) => line.kind === 'basmallah')) requests.push(loadFont('MushafProofV2P1', `${fontOrigin}/hafs/v2/woff2/p1.woff2`))
   return Promise.all(requests)
 }
@@ -34,6 +34,9 @@ export function MushafProofPage({ page, magnification, onReady, onHorizontalScro
   const [attempt, setAttempt] = useState(0)
   const [fontSize, setFontSize] = useState(30)
   const family = `MushafProofV2P${page.number}`
+  const firstLine = page.lines[0]
+  const openingTitle = firstLine?.kind === 'surah' && firstLine.chapter === page.currentSurah?.chapter
+  const header = page.header ?? (!openingTitle ? page.currentSurah : undefined)
   const readyRef = useRef(onReady)
   const announcedRef = useRef(false)
   readyRef.current = onReady
@@ -110,7 +113,7 @@ export function MushafProofPage({ page, magnification, onReady, onHorizontalScro
   return (
     <article aria-label={`Mushaf page ${page.number}`} className={styles.page}>
       <div className="sr-only" lang="ar" dir="rtl">
-        {page.header && <p>{page.header.unicode}</p>}
+        {header && <h2>{header.unicode}</h2>}
         {page.lines.map((line) => (
           <p key={line.number}>
             {line.kind === 'ayah' ? line.words.map((word) => word.unicode).join(' ') : line.kind === 'surah' ? line.unicode : line.unicode.join(' ')}
@@ -127,12 +130,12 @@ export function MushafProofPage({ page, magnification, onReady, onHorizontalScro
             className={`${styles.sheet} ${page.lines.length === 8 ? styles.opening : ''} ${page.header ? styles.withHeader : ''}`}
             style={{ transform: `scale(${scale})`, visibility: status === 'ready' && width > 0 ? 'visible' : 'hidden', fontSize }}
           >
-            {page.header && <div className={`${styles.heading} ${styles.pageHeader}`}><span data-unicode={page.header.unicode}>{String(page.header.chapter).padStart(3, '0')}</span></div>}
+            {header && <div className={`${styles.heading} ${styles.pageHeader} ${!page.header ? styles.runningHeader : ''}`}><span data-current-surah={header.chapter} data-unicode={header.unicode}>{String(header.chapter).padStart(3, '0')}</span></div>}
             <div className={styles.lines} style={{ gridTemplateRows: `repeat(${page.lines.length}, 1fr)` }}>
               {page.lines.map((line) => {
                 if (line.kind === 'surah') return (
                   <div key={line.number} data-line={line.number} className={styles.heading}>
-                    <span data-unicode={line.unicode}>{String(line.chapter).padStart(3, '0')}</span>
+                    <span data-current-surah={line === firstLine && openingTitle ? line.chapter : undefined} data-unicode={line.unicode}>{String(line.chapter).padStart(3, '0')}</span>
                   </div>
                 )
                 if (line.kind === 'basmallah') return (

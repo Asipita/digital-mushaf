@@ -18,6 +18,11 @@ The [redesign plan](redesign-plan.md) remains the product direction.
   long presses, loading and open Options suppress page swipes.
 - The normal view has Index and Options controls, the Arabic page, and next/previous controls in
   document flow. The page number appears once. No controls cover the text.
+- Every reading page shows its current Arabic surah name. Continuation pages
+  use a small calligraphic title in the canvas's existing top margin; opening
+  pages reuse their source heading without a duplicate. The first Quran word
+  determines the running title on shared pages, while later source headings stay
+  in place. Quran word rows and their positions are unchanged.
 - Options opens appearance and page-size controls directly, with no nested menu.
   Desktop uses an inline side panel with no overlay or focus trap. Below 768px,
   the same controls use a native modal with Escape dismissal and focus return.
@@ -187,6 +192,15 @@ overflow. The test page was returned to 100% and its original reading place.
 The available browser controls do not provide native touch injection. Actual
 phone swipe, native scrolling and pinch-zoom checks remain pending; mouse drags
 are intentionally not interpreted as touch swipes.
+
+## Running surah title verification
+
+All 62 tests, type checking, lint and the production build pass. Source tests
+cover ordinary pages, shared pages and trailing headings. Production browser
+checks confirm one current title on opening page 151, continuation pages 152
+and 3, the transition from Ali Imran on page 76 to An-Nisa on page 77, and the
+three-surah final page. Mobile (390 × 844) and desktop (1280 × 900) checks show
+no document overflow; the continuation title stays separate from the first row.
 
 ## Remaining release work
 

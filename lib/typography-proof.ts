@@ -34,6 +34,7 @@ export type ProofPage = {
   label: string
   lines: ProofLine[]
   header?: { chapter: number; unicode: string }
+  currentSurah?: { chapter: number; unicode: string }
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
@@ -179,14 +180,23 @@ export function parseReaderChapters(response: unknown): ReaderChapter[] {
   return chapters
 }
 
+function withCurrentSurah(page: ProofPage, chapters: ReaderChapter[]): ProofPage {
+  // Use the first Quran word, never a trailing heading for the following surah.
+  const first = page.lines.find((line) => line.kind === 'ayah')
+  const id = first?.kind === 'ayah' ? Number(first.words[0]?.location.split(':')[0]) : 0
+  const chapter = chapters.find((item) => item.id === id)
+  if (!chapter) throw new Error('Missing current surah metadata')
+  return { ...page, currentSurah: { chapter: chapter.id, unicode: chapter.arabic } }
+}
+
 /** Live development reader. Reviewed pages retain their stricter shape checks.
  * Other pages use the documented QCF empty-row convention. Full independent
  * alignment validation is still a release gate; this does not assert it.
  */
 export function buildReaderPage(pageNumber: number, response: unknown, chapterResponse: unknown, openingResponse: unknown, followingResponse?: unknown): ProofPage {
   if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > readerPageCount) throw new Error('Invalid page number')
-  if (proofSamples.some((sample) => sample.number === pageNumber)) return buildProofPage(pageNumber, response, chapterResponse, openingResponse)
   const chapters = parseReaderChapters(chapterResponse)
+  if (proofSamples.some((sample) => sample.number === pageNumber)) return withCurrentSurah(buildProofPage(pageNumber, response, chapterResponse, openingResponse), chapters)
   const rows = readSourceRows(pageNumber, response)
   const openingRows = readSourceRows(1, openingResponse, 8)
   const basmallah = (openingRows.get(2) ?? []).filter((word) => word.kind === 'word')
@@ -230,5 +240,5 @@ export function buildReaderPage(pageNumber: number, response: unknown, chapterRe
     }
   }
   const ids = Array.from(new Set(Array.from(rows.values()).flat().map((word) => Number(word.location.split(':')[0]))))
-  return { number: pageNumber, label: ids.map((id) => chapters[id - 1]?.name ?? '').join(', '), lines }
+  return withCurrentSurah({ number: pageNumber, label: ids.map((id) => chapters[id - 1]?.name ?? '').join(', '), lines }, chapters)
 }
