@@ -41,6 +41,11 @@
 .layout { max-width: 1100px; margin-inline: auto; }
 .toolbar { justify-content: space-between; }
 .toolbar a { min-height: 44px; }
+.swipeSurface { overflow: clip; background: var(--paper); }
+.swipeSurface[data-swipe-enabled='true'] { touch-action: pan-y pinch-zoom; }
+.swipePaper { transform: translate3d(var(--swipe-offset, 0px), 0, 0); transition: transform 180ms ease-out; }
+.swipePaper[data-dragging='true'] { transition: none; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .swipePaper { transition: none; } }
 .inlinePanel.inlinePanel { padding: 0 0 0 24px; border-left: 1px solid var(--rule); background: transparent; max-height: calc(100dvh - 64px); overflow-y: auto; position: sticky; top: 32px; margin-top: 52px; }
 .inlinePanel:focus { outline: none; }
 .panel :is(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }

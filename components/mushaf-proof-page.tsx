@@ -1,30 +1,8 @@
 import type { ProofPage } from '@/lib/typography-proof'
 import { useEffect, useRef, useState } from 'react'
 import styles from '@/styles/mushaf-proof.module.css'
-
-const fontOrigin = 'https://verses.quran.foundation/fonts/quran'
-const loadedFonts = new Map<string, Promise<void>>()
-
-function loadFont(family: string, url: string) {
-  let request = loadedFonts.get(family)
-  if (!request) {
-    request = new FontFace(family, `url("${url}")`).load().then((font) => {
-      document.fonts.add(font)
-    }).catch((error) => {
-      loadedFonts.delete(family)
-      throw error
-    })
-    loadedFonts.set(family, request)
-  }
-  return request
-}
-
-export function prepareMushafFonts(page: ProofPage): Promise<void[]> {
-  const requests = [loadFont(`MushafProofV2P${page.number}`, `${fontOrigin}/hafs/v2/woff2/p${page.number}.woff2`)]
-  if (page.currentSurah || page.header || page.lines.some((line) => line.kind === 'surah')) requests.push(loadFont('MushafProofSurahNames', `${fontOrigin}/surah-names/v1/sura_names.woff2`))
-  if (page.lines.some((line) => line.kind === 'basmallah')) requests.push(loadFont('MushafProofV2P1', `${fontOrigin}/hafs/v2/woff2/p1.woff2`))
-  return Promise.all(requests)
-}
+import { prepareMushafFonts } from '@/lib/mushaf-fonts'
+export { prepareMushafFonts } from '@/lib/mushaf-fonts'
 
 export function MushafProofPage({ page, magnification, onReady, onHorizontalScroll }: { page: ProofPage; magnification: number; onReady?: () => void; onHorizontalScroll?: (value: number) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null)

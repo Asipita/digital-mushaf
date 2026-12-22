@@ -38,7 +38,8 @@ export function beginPageSwipe(point: SwipePoint, context: PageSwipeContext): Pa
   return { start: point, page: context.page, width: context.width, scrollY: context.scrollY, horizontal: false, maxVertical: 0 }
 }
 
-export function movePageSwipe(swipe: PageSwipe, point: SwipePoint): PageSwipe | null {
+export function movePageSwipe(swipe: PageSwipe, point: SwipePoint, context?: PageSwipeContext): PageSwipe | null {
+  if (context && (!usable(context) || context.touches !== 1 || context.page !== swipe.page || context.width !== swipe.width || Math.abs(context.scrollY - swipe.scrollY) > 8)) return null
   if (!validPoint(point) || point.time < swipe.start.time || point.time - swipe.start.time > 650) return null
   const x = Math.abs(point.x - swipe.start.x)
   const y = Math.abs(point.y - swipe.start.y)
@@ -57,4 +58,14 @@ export function finishPageSwipe(swipe: PageSwipe | null, point: SwipePoint, cont
   // Finger movement follows RTL pagination: pull right to reveal the next page.
   const destination = swipe.page + (x > 0 ? 1 : -1)
   return validPage(destination) ? destination : null
+}
+
+/** Visual travel is bounded; a boundary has resistance rather than a false turn. */
+export function pageSwipeOffset(swipe: PageSwipe, point: SwipePoint, context: PageSwipeContext): number {
+  const moved = movePageSwipe(swipe, point, context)
+  if (!moved?.horizontal) return 0
+  const delta = point.x - swipe.start.x
+  const boundary = (delta > 0 && swipe.page === 604) || (delta < 0 && swipe.page === 1)
+  const limit = Math.min(120, swipe.width * 0.3)
+  return Math.sign(delta) * Math.min(limit, Math.abs(delta) * (boundary ? 0.12 : 0.8))
 }

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { beginPageSwipe, finishPageSwipe, movePageSwipe, PageSwipeContext } from '../lib/page-swipe'
+import { beginPageSwipe, finishPageSwipe, movePageSwipe, pageSwipeOffset, PageSwipeContext } from '../lib/page-swipe'
 
 const context = (changes: Partial<PageSwipeContext> = {}): PageSwipeContext => ({ enabled: true, page: 3, width: 390, scrollY: 0, touches: 1, magnification: 1, viewportScale: 1, hasSelection: false, horizontalOverflow: false, ...changes })
 const start = { x: 195, y: 300, time: 100 }
@@ -59,4 +59,23 @@ test('zooming, horizontal panning, selection and unavailable pages suppress swip
 test('scrolling, resizing or a page change during a gesture cancels the turn', () => {
   const swipe = beginPageSwipe(start, context())
   for (const changed of [{ scrollY: 20 }, { width: 600 }, { page: 4 }]) assert.equal(finishPageSwipe(swipe, right, finishContext(changed)), null)
+})
+
+test('drag feedback follows RTL movement, caps travel and resists edition boundaries', () => {
+  const swipe = beginPageSwipe(start, context())!
+  assert.ok(pageSwipeOffset(swipe, right, context()) > 0)
+  assert.ok(pageSwipeOffset(swipe, left, context()) < 0)
+  assert.equal(pageSwipeOffset(swipe, { ...right, x: 1000 }, context()), 117)
+  const first = beginPageSwipe(start, context({ page: 1 }))!
+  assert.equal(pageSwipeOffset(first, left, context({ page: 1 })), -12)
+  assert.equal(finishPageSwipe(first, left, finishContext({ page: 1 })), null)
+})
+
+test('native scrolling, zoom or multiple fingers immediately cancel drag feedback', () => {
+  const swipe = beginPageSwipe(start, context())!
+  for (const changed of [{ scrollY: 20 }, { touches: 2 }, { viewportScale: 2 }, { horizontalOverflow: true }, { hasSelection: true }, { enabled: false }]) {
+    assert.equal(movePageSwipe(swipe, right, context(changed)), null)
+    assert.equal(pageSwipeOffset(swipe, right, context(changed)), 0)
+  }
+  assert.equal(pageSwipeOffset(swipe, { ...right, x: 200, y: 340 }, context()), 0)
 })

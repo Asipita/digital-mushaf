@@ -15,6 +15,9 @@ Options opens beside the page on desktop; a compact modal is used only below 768
 Every reading page has an Index link back home.
 At normal page size, touch swipes turn pages: right advances and left returns.
 Zoomed pages keep native panning; vertical scrolling and pinch zoom remain native.
+The paper follows horizontal drags and settles after release; reduced-motion
+preferences disable the movement. Adjacent static pages and fonts preload while
+reading, without changing the reading place.
 The page routes are enabled in development and production. Existing surah URLs
 and ayah links resolve into the new reader. `/preview/reader` redirects home.
 
@@ -53,10 +56,16 @@ built-in test runner (Node 18 or newer). Fixtures contain structural test tokens
 not Quran content. The reader has been checked in desktop and mobile
 browser viewports, with representative source/scan comparisons. Full-edition
 visual review, assistive-technology coverage and content-source hardening remain
-open. The reader uses live QCF V2 data and runtime page fonts; reading needs
-network access to the configured Quran API and Quran Foundation font CDN.
-Authenticated source integration and any retained-data distribution policy
-remain follow-up work.
+open. `pnpm build` fetches and validates the complete QCF V2 edition, then
+generates all 604 page routes and the index. Incomplete source data fails the
+build. Generated source snapshots in `.mushaf-build` and compiler output in
+`.mushaf-tools` are ignored by Git. Each build fetches a fresh edition; content
+updates require rebuilding. Published reading pages need no live Quran API
+request, but page fonts still come from the Quran Foundation CDN. Development
+continues to use live source data, and Next.js route prefetching runs only in
+production; use `pnpm build` then `pnpm start` to check page-turn performance.
+Legacy ayah lookup routes still use the live API. Authenticated source
+integration remains follow-up work.
 
 ## Configuration
 
@@ -67,7 +76,7 @@ URL. `NEXT_PUBLIC_SITE_URL` controls canonical and social URLs; its default is
 The homepage reads progress to offer Continue reading; it stays on the index
 until a destination is selected. Explicit page and ayah destinations take
 precedence. `/page/1` through
-`/page/604` use fresh server-side content. Surah URLs (`/1` through `/114`)
+`/page/604` use build-time content in production. Surah URLs (`/1` through `/114`)
 preserve old `#ayah-N` fragments through a source-backed `/locate` lookup.
 The composition and typography proof routes remain development-only.
 

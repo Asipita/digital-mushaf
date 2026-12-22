@@ -33,8 +33,11 @@ network-only so installation metadata can refresh independently.
 
 No Quran HTML, word records, glyph fonts, full edition or reading history is
 written to the service-worker cache. A reader already open in memory may still
-be visible while offline; new reading pages require the connection. Existing
-client-navigation failure handling may retain the current page with Retry.
+be visible while offline. The reader now prepares its two adjacent static pages
+and fonts in memory, so a prepared turn may also work during that visit. This
+is not a full offline download or a guarantee after closing/reloading the app.
+Unprepared pages and fonts still need a connection. Existing client-navigation
+failure handling may retain the current page with Retry.
 
 Fallback navigation preserves the requested URL. Try again reloads it; when the
 connection notice is opened directly, Retry goes home. An `online` event retries

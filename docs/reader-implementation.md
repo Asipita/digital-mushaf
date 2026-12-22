@@ -49,6 +49,16 @@ The [redesign plan](redesign-plan.md) remains the product direction.
   reader; the relevant controls explain when changes cannot be kept.
 - A new page's fonts are prepared while the current page stays visible. Failed
   source/font loading retains the current page and its saved place with Retry.
+- Production generates the index and all 604 reading routes at build time,
+  with no runtime source lookup or regeneration for page turns. Adjacent route
+  JSON and fonts preload after the current page is ready. Prefetch failures are
+  silent and retryable; they never write progress. Development uses the live
+  source path and Next.js disables route prefetching in that mode.
+- Horizontal drags move the paper using a transform, without React updates on
+  each touch movement. Cancelled gestures settle back over 180ms; an accepted
+  turn shows the prepared page with a short 160ms entrance. Neither animation
+  delays navigation. Reduced-motion preferences disable both movements. Native
+  vertical scrolling, pinch zoom and magnified-page panning remain available.
 
 ## Source handling
 
@@ -71,11 +81,20 @@ reported number of physical-page ayahs. Missing data is never invented or
 silently accepted. Unexpected pagination, conflicts or unexplained gaps fail
 closed. Source spaces inside compound glyph strings are retained literally.
 
-Fresh server requests supply the content. Only a few nearby raw responses are
-kept in process memory for 30 seconds; common metadata/opening text lives for
-60 seconds. No Quran dataset, font archive or build-time content bundle is
-written to the repository. Migrating the deprecated API to an authenticated
-source or an appropriate static distribution source remains follow-up work.
+`pnpm build` compiles the source parser, streams the entire edition through the
+source checker, then runs Next.js. The checker writes per-page props to a
+temporary directory and publishes `.mushaf-build` only after all 604 pages,
+6,236 ayah endings and 114 surah starts pass. Requests share a small rolling
+cache, have timeouts and bounded retries for transient errors. A source failure
+stops the build; it never produces a page containing null or partial content.
+The snapshot and parser output are ignored by Git. Next.js emits HTML and JSON
+for every page with `fallback: false` and no revalidation. Updates require a new
+build; no full-edition object is sent to a reader. Page fonts remain on the CDN.
+
+Development previews and legacy ayah lookup still use live requests. Their raw
+responses remain in process memory for 30 seconds; common metadata/opening text
+lives for 60 seconds. Migrating the deprecated API to an authenticated source
+or an appropriate static distribution source remains follow-up work.
 
 ## Verification
 
@@ -201,6 +220,36 @@ checks confirm one current title on opening page 151, continuation pages 152
 and 3, the transition from Ali Imran on page 76 to An-Nisa on page 77, and the
 three-surah final page. Mobile (390 × 844) and desktop (1280 × 900) checks show
 no document overflow; the continuation title stays separate from the first row.
+
+## Static build and page-turn verification
+
+The complete build validates 83,665 unique word/ending records, all 6,236 ayah
+endings and 114 surah starts, then emits all 604 reading routes and a static
+index. Every emitted page JSON was compared with its validated snapshot; every
+page has HTML and JSON, no runtime revalidation, and `fallback: false`.
+A forced source-fetch failure aborts snapshot generation, removes its partial
+staging directory, and leaves the previous complete snapshot intact.
+
+All 65 tests, type checking, lint and the production build pass. The added font
+test verifies concurrent preload requests, shared in-flight downloads, reuse,
+and retry after failure. Drag tests cover direction, bounded travel, resistance
+at the edition boundaries, and cancellation when native interactions take over.
+
+Production browser checks cover pages 300 → 301 → 302 → 301 using a click,
+consecutive Enter and the RTL arrow shortcut, with focus retained on Next.
+A temporary local request logger confirms adjacent JSON was fetched ahead of
+the turn and reused without another JSON-body download. Next.js still makes
+its own non-blocking HEAD freshness checks. HTTP checks confirm cached static
+responses for representative/boundary pages, the complete page 120, the index,
+and 404s for invalid page URLs. At 390 × 844, 200% page size keeps native
+horizontal overflow inside the paper, while 100% has no document overflow.
+Browser zoom also switches touch handling back to native panning. The browser
+was returned to 100% and its original reading place.
+
+Native touch injection is unavailable in the current browser tools. The swipe
+math and feedback state are tested; physical-phone animation, scrolling and
+pinch-zoom feel still need a device check. These changes do not add a full
+offline corpus or cache fonts in the service worker.
 
 ## Remaining release work
 
