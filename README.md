@@ -71,6 +71,15 @@ precedence. `/page/1` through
 preserve old `#ayah-N` fragments through a source-backed `/locate` lookup.
 The composition and typography proof routes remain development-only.
 
+Social previews use the checked-in 1200 × 630, opaque 8-bit PNG at
+`public/og-image.png`. The artwork keeps the name and short description centered
+for cropped previews. Edit `public/og-image.svg`, then run
+`python3 scripts/generate-social-preview.py` with Python 3 and ImageMagick.
+The exporter uses Georgia/Arial on macOS; other systems can set
+`SOCIAL_SERIF_FONT` and `SOCIAL_SANS_FONT` to font-file paths. Bump the image's
+`?v=` in `components/seo.tsx` after replacing it so crawlers see a fresh image URL.
+Open Graph and X card metadata are included in server-rendered page HTML.
+
 ## Installable app
 
 The manifest opens the index in a standalone window. Installation is available

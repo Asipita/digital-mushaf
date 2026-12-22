@@ -6,7 +6,8 @@ const siteUrl =
   'https://digital-mushaf.vercel.app'
 const defaultDescription =
   'Read the Quran page by page and return to your place in a simple digital mushaf.'
-const defaultImage = '/og-image.png'
+const defaultImage = '/og-image.png?v=2'
+const imageAlt = 'Digital Mushaf — Read the Quran, page by page.'
 
 type SeoProps = {
   title?: string
@@ -49,14 +50,17 @@ export function Seo({
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={imageUrl} />
+      {imageUrl.startsWith('https://') && <meta property="og:image:secure_url" content={imageUrl} />}
+      <meta property="og:image:type" content="image/png" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={`${siteName} Quran reader`} />
+      <meta property="og:image:alt" content={imageAlt} />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={pageTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageUrl} />
+      <meta name="twitter:image:alt" content={imageAlt} />
     </Head>
   )
 }
