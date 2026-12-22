@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "noEmit": false,
+    "incremental": false,
+    "outDir": ".test-build"
+  },
+  "include": ["lib/mushaf/**/*.ts", "tests/**/*.test.ts"],
+  "exclude": ["node_modules", ".test-build"]
+}

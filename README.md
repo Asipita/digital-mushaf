@@ -1,40 +1,72 @@
-Follow the live status of this project at [Quranly](https://quranly-asipita.vercel.app/)
+# Digital Mushaf
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+An existing Next.js Pages Router Quran reader. The redesign goal is to make
+opening the app feel like opening a physical mushaf: open, read, turn a page,
+and return to your place.
 
-## Getting Started
+The homepage is a compact surah index with page numbers and Continue reading.
+Search, page navigation and saved places expand inline from labelled icons.
+Saved pages can be marked and removed there. It never redirects into reading
+automatically.
+Direct page URLs run from `/page/1` to `/page/604`. It includes continuous page
+turning, magnification and paper/dark appearance. Reader Options contains only
+appearance and page size; navigation and saved places live on the index.
+Options opens beside the page on desktop; a compact modal is used only below 768px.
+Every reading page has an Index link back home.
+At normal page size, touch swipes turn pages: right advances and left returns.
+Zoomed pages keep native panning; vertical scrolling and pinch zoom remain native.
+The page routes are enabled in development and production. Existing surah URLs
+and ayah links resolve into the new reader. `/preview/reader` redirects home.
 
-First, run the development server:
+- [Active redesign plan](docs/redesign-plan.md)
+- [Reader implementation and verification](docs/reader-implementation.md)
+- [Reading composition preview and limitations](docs/reading-composition.md)
+- [Typography source decision and verification](docs/typography-proof.md)
+
+The previous redesign and its source checklist have been abandoned and moved to
+`docs/archive/` for historical reference. Their edition, source selections and
+architecture are not requirements for the new plan. The existing `lib/mushaf/`
+modules and structural tests belong to that preparatory work; they do not contain
+or validate a complete Quran dataset and are not integrated into the reader.
+
+Use pnpm, matching the existing lockfile:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Validation commands:
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+Development output lives in `.next-dev`; production build/start use `.next`.
+This keeps a running development server from overwriting production assets.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The tests compile with the existing TypeScript dependency and run with Node's
+built-in test runner (Node 18 or newer). Fixtures contain structural test tokens,
+not Quran content. The reader has been checked in desktop and mobile
+browser viewports, with representative source/scan comparisons. Full-edition
+visual review, assistive-technology coverage and content-source hardening remain
+open. The reader uses live QCF V2 data and runtime page fonts; reading needs
+network access to the configured Quran API and Quran Foundation font CDN.
+Authenticated source integration and any retained-data distribution policy
+remain follow-up work.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Configuration
 
-## Learn More
+Copy `.env.sample` to `.env.local` if you need to override the existing Quran API
+URL. `NEXT_PUBLIC_SITE_URL` controls canonical and social URLs; its default is
+`https://digital-mushaf.vercel.app`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The homepage reads progress to offer Continue reading; it stays on the index
+until a destination is selected. Explicit page and ayah destinations take
+precedence. `/page/1` through
+`/page/604` use fresh server-side content. Surah URLs (`/1` through `/114`)
+preserve old `#ayah-N` fragments through a source-backed `/locate` lookup.
+The composition and typography proof routes remain development-only.

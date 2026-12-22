@@ -7,9 +7,12 @@
 
 # testing
 /coverage
+/.test-build/
+/data/mushaf/source/
 
 # next.js
 /.next/
+/.next-dev/
 /out/
 
 # production

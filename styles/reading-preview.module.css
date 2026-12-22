@@ -1,0 +1,260 @@
+.canvas {
+  --paper: #fffdf7;
+  --canvas: #f0eee7;
+  --text: #28271f;
+  --quiet: #68675b;
+  --rule: #dedbd0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text);
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+
+.reader {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-top: env(safe-area-inset-top);
+}
+
+.menuButton,
+.turnButton,
+.menu button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  color: var(--quiet);
+}
+
+.menuButton svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.paper {
+  min-height: calc(100vh - 108px);
+  min-height: calc(100dvh - 108px);
+  padding: clamp(24px, 6vw, 56px) clamp(20px, 5vw, 56px);
+  background: var(--paper);
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+  overflow-wrap: break-word;
+}
+
+.heading {
+  margin: 0 0 32px;
+  color: var(--text);
+  font-family: 'Traditional Arabic', 'Noto Naskh Arabic', 'Amiri', serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.basmallah {
+  margin: -8px 0 28px;
+  font-family: 'Traditional Arabic', 'Noto Naskh Arabic', 'Amiri', serif;
+  font-size: 23px;
+  line-height: 2;
+  text-align: center;
+}
+
+.text {
+  margin: 0;
+  font-family: 'Traditional Arabic', 'Noto Naskh Arabic', 'Amiri', serif;
+  font-size: clamp(25px, 4.8vw, 32px);
+  font-weight: 400;
+  line-height: 2.3;
+  text-align: justify;
+}
+
+.opening {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.opening .text {
+  text-align: center;
+  line-height: 2.6;
+}
+
+.ayahNumber {
+  display: inline-block;
+  margin-inline: 0.45em;
+  color: var(--quiet);
+  font-size: 0.5em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.navigation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 4px max(6px, env(safe-area-inset-bottom));
+  color: var(--quiet);
+}
+
+.turnButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  min-width: 88px;
+  padding-inline: 12px;
+}
+
+.turnButton:first-child {
+  justify-self: start;
+}
+
+.turnButton:last-child {
+  justify-self: end;
+}
+
+.turnButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pageNumber {
+  min-width: 36px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.menu {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 24px;
+  border: 1px solid #dedbd0;
+  background: #fffdf7;
+  color: #28271f;
+  overscroll-behavior: contain;
+}
+
+.menu::backdrop {
+  background: rgb(28 28 22 / 28%);
+}
+
+.menuHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.menuHeader h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.menuHeader button {
+  padding-inline: 12px;
+  color: #68675b;
+}
+
+.contents h3,
+.previewNote h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #68675b;
+}
+
+.contents button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+}
+
+.contents button span:last-child {
+  color: #68675b;
+  font-size: 12px;
+}
+
+.contents button[aria-current='page'] {
+  background: #eeede5;
+}
+
+.previewNote {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #dedbd0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.previewNote p {
+  margin: 0 0 16px;
+  color: #68675b;
+}
+
+.previewNote a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+
+.canvas button:focus-visible,
+.canvas a:focus-visible,
+.menu button:focus-visible,
+.menu a:focus-visible {
+  outline: 2px solid var(--focus, #5c6850);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .menuButton:hover,
+  .turnButton:hover:enabled,
+  .menu button:hover {
+    background: #e9e7de;
+  }
+}
+
+@media (min-width: 768px) {
+  .canvas {
+    padding: 16px 32px 24px;
+  }
+
+  .paper {
+    min-height: max(740px, calc(100dvh - 148px));
+  }
+
+  .navigation {
+    min-height: 56px;
+  }
+}

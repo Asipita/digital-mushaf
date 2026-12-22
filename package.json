@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "test": "node node_modules/typescript/bin/tsc --project tsconfig.tests.json && node --test .test-build/tests/*.test.js"
   },
   "dependencies": {
     "@asipita/number-to-arabic": "^1.1.1",

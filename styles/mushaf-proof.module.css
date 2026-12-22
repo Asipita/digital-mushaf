@@ -1,0 +1,146 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100dvh - 108px);
+  background: var(--paper, #fffdf7);
+  outline: 1px solid var(--rule, #dedbd0);
+  outline-offset: -1px;
+}
+
+.viewport {
+  width: 100%;
+  direction: rtl;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.sizer {
+  position: relative;
+  margin-inline: auto;
+  min-height: 1px;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 840px;
+  padding: 48px 36px;
+  transform-origin: top left;
+  background: var(--paper, #fffdf7);
+  color: var(--text, #26251e);
+  font-synthesis: none;
+}
+
+.lines {
+  display: grid;
+  grid-template-rows: repeat(15, 1fr);
+  height: 100%;
+}
+
+.opening {
+  display: flex;
+  align-items: center;
+}
+
+.opening .lines {
+  width: 100%;
+  height: 560px;
+  grid-template-rows: repeat(8, 1fr);
+}
+
+.line,
+.heading,
+.basmallah {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  line-height: 1;
+  min-width: 0;
+}
+
+.line {
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.line span,
+.basmallah span {
+  flex: 0 0 auto;
+  white-space: pre;
+}
+
+.centered,
+.heading,
+.basmallah {
+  justify-content: center;
+  gap: 7px;
+}
+
+.heading {
+  font-family: MushafProofSurahNames;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.withHeader {
+  padding-top: 72px;
+}
+
+.pageHeader {
+  position: absolute;
+  top: 12px;
+  left: 36px;
+  width: 528px;
+  height: 44px;
+}
+
+.basmallah {
+  font-family: MushafProofV2P1;
+  font-size: 28px;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  color: var(--quiet, #68675b);
+  font-size: 14px;
+  text-align: center;
+}
+
+.status button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #dedbd0;
+  border-radius: 3px;
+}
+
+.status button:focus-visible {
+  outline: 2px solid var(--focus, #5c6850);
+  outline-offset: 3px;
+}
+
+.sheet span:target {
+  background: rgb(126 144 95 / 22%);
+  border-radius: 3px;
+}
+
+@media (min-width: 768px) {
+  .reader.reader {
+    max-width: clamp(480px, calc((100dvh - 148px) * 5 / 7), 680px);
+  }
+
+  .page {
+    min-height: calc(100dvh - 148px);
+  }
+}

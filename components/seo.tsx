@@ -5,7 +5,7 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
   'https://digital-mushaf.vercel.app'
 const defaultDescription =
-  'Browse, resume, and read the Quran in a focused digital mushaf.'
+  'Read the Quran page by page and return to your place in a simple digital mushaf.'
 const defaultImage = '/og-image.png'
 
 type SeoProps = {
@@ -14,6 +14,7 @@ type SeoProps = {
   path?: string
   image?: string
   type?: 'website' | 'article'
+  noIndex?: boolean
 }
 
 const absoluteUrl = (path: string) =>
@@ -25,6 +26,7 @@ export function Seo({
   path = '/',
   image = defaultImage,
   type = 'website',
+  noIndex = false,
 }: SeoProps) {
   const pageTitle = title === siteName ? siteName : `${title} | ${siteName}`
   const canonicalUrl = absoluteUrl(path)
@@ -34,8 +36,8 @@ export function Seo({
     <Head>
       <title>{pageTitle}</title>
       <meta name="description" content={description} />
-      <meta name="robots" content="index,follow" />
-      <meta name="theme-color" content="#1f6f5b" />
+      <meta name="robots" content={noIndex ? 'noindex,nofollow' : 'index,follow'} />
+      <meta name="theme-color" content="#f0eee7" />
       <link rel="canonical" href={canonicalUrl} />
 
       <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -51,7 +53,7 @@ export function Seo({
       <meta property="og:image" content={imageUrl} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={`${siteName} Quran reader preview`} />
+      <meta property="og:image:alt" content={`${siteName} Quran reader`} />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={pageTitle} />

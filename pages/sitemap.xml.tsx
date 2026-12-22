@@ -6,12 +6,12 @@ const siteUrl =
 
 const buildSitemap = () => {
   const now = new Date().toISOString()
-  const chapterUrls = Array.from({ length: 114 }, (_, index) => {
-    const chapterId = index + 1
+  const pageUrls = Array.from({ length: 604 }, (_, index) => {
+    const pageNumber = index + 1
 
     return `
   <url>
-    <loc>${siteUrl}/${chapterId}</loc>
+    <loc>${siteUrl}/page/${pageNumber}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -25,7 +25,7 @@ const buildSitemap = () => {
     <lastmod>${now}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-  </url>${chapterUrls}
+  </url>${pageUrls}
 </urlset>`
 }
 

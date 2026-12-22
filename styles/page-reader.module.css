@@ -1,0 +1,119 @@
+.canvas,
+.panel {
+  --paper: #fffdf7;
+  --canvas: #f0eee7;
+  --text: #28271f;
+  --quiet: #68675b;
+  --rule: #dedbd0;
+  --focus: #5c6850;
+}
+
+.canvas[data-appearance='dark'],
+.panel[data-appearance='dark'] {
+  color-scheme: dark;
+  --paper: #22251f;
+  --canvas: #181b16;
+  --text: #eeeade;
+  --quiet: #c0bbad;
+  --rule: #41473a;
+  --focus: #bbc9a3;
+}
+
+.panel.panel {
+  background: var(--paper);
+  color: var(--text);
+  border-color: var(--rule);
+}
+
+.panel.panel button {
+  color: var(--text);
+}
+
+.panel button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.layout { max-width: 1100px; margin-inline: auto; }
+.toolbar { justify-content: space-between; }
+.toolbar a { min-height: 44px; }
+.inlinePanel.inlinePanel { padding: 0 0 0 24px; border-left: 1px solid var(--rule); background: transparent; max-height: calc(100dvh - 64px); overflow-y: auto; position: sticky; top: 32px; margin-top: 52px; }
+.inlinePanel:focus { outline: none; }
+.panel :is(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (min-width: 768px) { .withTools { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; } }
+
+.loadingPaper {
+  min-height: calc(100dvh - 108px);
+  background: var(--paper);
+  outline: 1px solid var(--rule);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.notice button {
+  min-height: 44px;
+  text-decoration: underline;
+}
+
+.appearance label,
+.appearance legend {
+  display: block;
+  font-size: 13px;
+}
+
+.storageNotice {
+  margin-top: 20px;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.panel input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.appearance fieldset {
+  margin-bottom: 28px;
+}
+
+.choices {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.choices button {
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
+}
+
+.choices button[aria-pressed='true'] {
+  outline: 1px solid var(--text);
+  outline-offset: -1px;
+}
+
+.appearance input {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  accent-color: #74835f;
+}
+
+@media (hover: hover) {
+  .panel[data-appearance='dark'] button:hover {
+    background: #353b2e;
+  }
+}
