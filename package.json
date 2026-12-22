@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-reader.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",

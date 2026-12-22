@@ -8,6 +8,8 @@
 # testing
 /coverage
 /.test-build/
+/.mushaf-tools/
+/.mushaf-build*/
 /data/mushaf/source/
 
 # next.js

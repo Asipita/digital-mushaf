@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "noEmit": false,
+    "incremental": false,
+    "rootDir": ".",
+    "outDir": ".mushaf-tools"
+  },
+  "include": ["lib/typography-proof.ts", "lib/source-envelope.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,19 +1,32 @@
 // Run pnpm test first to compile the pure source parser. Requires network access.
-// Streams source data through validation; writes no Quran dataset or font files.
+// --build is used by pnpm build to publish a complete temporary page snapshot.
 import { createRequire } from 'node:module'
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { rmSync } from 'node:fs'
 const require = createRequire(import.meta.url)
-const { buildReaderPage, parseReaderChapters, proofSamples, readSourceRows } = require('../.test-build/lib/typography-proof.js')
-const { joinSourcePage } = require('../.test-build/lib/source-envelope.js')
+const building = process.argv.includes('--build')
+const compiled = building ? '.mushaf-tools' : '.test-build'
+const { buildReaderPage, parseReaderChapters, proofSamples, readSourceRows } = require(`../${compiled}/lib/typography-proof.js`)
+const { joinSourcePage } = require(`../${compiled}/lib/source-envelope.js`)
 const api = process.env.NEXT_PUBLIC_QURAN_API_URL ?? 'https://api.quran.com/api/v4'
 const from = Number(process.argv.find((value) => value.startsWith('--from='))?.slice(7) ?? 1)
 const to = Number(process.argv.find((value) => value.startsWith('--to='))?.slice(5) ?? 604)
 if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > 604 || from > to) throw new Error('Invalid page range')
+if (building && (from !== 1 || to !== 604)) throw new Error('A build requires all 604 pages')
+const staging = `.mushaf-build-pending-${process.pid}`
+if (building) {
+  await mkdir(staging)
+  process.once('exit', () => rmSync(staging, { recursive: true, force: true }))
+}
 
 async function request(path) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await fetch(`${api}${path}`, { headers: { 'User-Agent': 'Digital-Mushaf-source-review' }, signal: AbortSignal.timeout(30000) })
-      if (!response.ok) throw new Error(`Source request failed (${response.status}) for ${path}`)
+      if (!response.ok) {
+        if (response.status === 429 || response.status >= 500) throw new TypeError(`Temporary source response (${response.status})`)
+        throw new Error(`Source request failed (${response.status}) for ${path}`)
+      }
       return await response.json()
     } catch (failure) {
       if (attempt === 2 || !(failure instanceof TypeError || failure?.name === 'TimeoutError')) throw new Error(`Source request for ${path}: ${failure.message}`)
@@ -50,6 +63,7 @@ for (let number = from; number <= to; number++) {
     cachedNext = following
   }
   const page = buildReaderPage(number, source, metadata, opening, following)
+  if (building) await writeFile(`${staging}/${number}.json`, JSON.stringify({ page, pageNumber: number }))
   rows += page.lines.length + (page.header ? 1 : 0)
   for (const words of sourceRows.values()) for (const word of words) {
     if (wordIds.has(word.id) || locations.has(word.location)) throw new Error(`Duplicate source record on page ${number}`)
@@ -73,5 +87,11 @@ if (from === 1 && to === 604) {
     if (starts.get(chapter.id) !== chapter.page) throw new Error(`Surah ${chapter.id} start page differs from source metadata`)
     for (let ayah = 1; ayah <= chapter.ayahs; ayah++) if (!endings.has(`${chapter.id}:${ayah}`)) throw new Error(`Missing ayah ${chapter.id}:${ayah}`)
   }
+}
+if (building) {
+  await writeFile(`${staging}/chapters.json`, JSON.stringify(chapters))
+  await writeFile(`${staging}/manifest.json`, JSON.stringify({ pages: 604, ayahs: endings.size, records: wordIds.size, source: api, generatedAt: new Date().toISOString() }))
+  await rm('.mushaf-build', { recursive: true, force: true })
+  await rename(staging, '.mushaf-build')
 }
 console.log(`PASS: pages ${from}–${to}, ${rows} display rows/headings, ${wordIds.size} unique word/ending records, ${endings.size} unique ayah endings. Independent full-edition visual alignment and font coverage are separate release checks.`)
