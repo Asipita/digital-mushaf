@@ -72,6 +72,8 @@ integration remains follow-up work.
 Copy `.env.sample` to `.env.local` if you need to override the existing Quran API
 URL. `NEXT_PUBLIC_SITE_URL` controls canonical and social URLs; its default is
 `https://digital-mushaf.vercel.app`.
+The build script loads production environment files through the explicit
+`@next/env` dependency. Keep its version aligned with `next` during upgrades.
 
 The homepage reads progress to offer Continue reading; it stays on the index
 until a destination is selected. Explicit page and ayah destinations take

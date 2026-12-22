@@ -1,10 +1,10 @@
 // Prepare one validated edition, then let Next generate every static route.
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { createRequire } from 'node:module'
+import nextEnv from '@next/env'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
-const { loadEnvConfig } = createRequire(new URL('../node_modules/next/package.json', import.meta.url))('@next/env')
+const { loadEnvConfig } = nextEnv
 loadEnvConfig(process.cwd(), false)
 for (const args of [
   ['node_modules/typescript/bin/tsc', '--project', 'tsconfig.source.json'],
