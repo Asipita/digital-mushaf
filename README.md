@@ -70,3 +70,21 @@ precedence. `/page/1` through
 `/page/604` use fresh server-side content. Surah URLs (`/1` through `/114`)
 preserve old `#ayah-N` fragments through a source-backed `/locate` lookup.
 The composition and typography proof routes remain development-only.
+
+## Installable app
+
+The manifest opens the index in a standalone window. Installation is available
+through supporting browsers; the index's About section provides an install
+button when the browser offers a prompt, plus menu instructions otherwise.
+HTTPS is required outside localhost/loopback development.
+
+Production registers `/sw.js` after loading. It retains only the connection
+notice and its static assets. Failed document navigation shows an offline page
+with Retry; reconnecting retries the original destination. Quran pages, API
+responses, Next.js bundles/data and Quran fonts are not stored by this worker.
+Full offline reading remains future work. Existing reading state stays in its
+current storage keys.
+
+Test using `pnpm build` and `pnpm start`; worker registration is disabled in
+development. See [PWA implementation and checks](docs/pwa.md). Development and
+production output directories remain separate.

@@ -1,20 +1,32 @@
 {
   "name": "Digital Mushaf",
   "short_name": "Mushaf",
-  "description": "Browse, resume, and read the Quran in a focused digital mushaf.",
+  "description": "Read the Quran page by page and return to your place in a simple digital mushaf.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "lang": "en",
+  "dir": "ltr",
   "icons": [
     {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "theme_color": "#1f6f5b",
-  "background_color": "#f7f2e8",
-  "display": "standalone"
+  "theme_color": "#f0eee7",
+  "background_color": "#f0eee7",
+  "display": "standalone",
+  "prefer_related_applications": false
 }
