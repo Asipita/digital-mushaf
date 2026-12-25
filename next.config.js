@@ -17,6 +17,14 @@ const nextConfig = (phase) => ({
         ],
       },
       {
+        source: '/offline-manifest.json',
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
+      },
+      {
+        source: '/fonts/quran/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/site.webmanifest',
         headers: [
           { key: 'Content-Type', value: 'application/manifest+json; charset=utf-8' },

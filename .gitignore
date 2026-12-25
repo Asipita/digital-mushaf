@@ -10,6 +10,10 @@
 /.test-build/
 /.mushaf-tools/
 /.mushaf-build*/
+/.mushaf-font-cache/
+/public/fonts/
+/public/offline-manifest.json
+/public/offline-ayahs.json
 /data/mushaf/source/
 
 # next.js

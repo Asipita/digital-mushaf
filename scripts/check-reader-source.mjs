@@ -51,6 +51,7 @@ const wordIds = new Set()
 const locations = new Set()
 const endings = new Set()
 const starts = new Map()
+const ayahPages = {}
 let cachedNext
 let rows = 0
 for (let number = from; number <= to; number++) {
@@ -70,6 +71,7 @@ for (let number = from; number <= to; number++) {
     wordIds.add(word.id)
     locations.add(word.location)
     const [chapter, ayah] = word.location.split(':').map(Number)
+    ayahPages[`${chapter}:${ayah}`] ??= number
     if (!chapters[chapter - 1] || ayah > chapters[chapter - 1].ayahs) throw new Error(`Invalid ayah reference on page ${number}`)
     if (!starts.has(chapter)) starts.set(chapter, number)
     if (word.kind === 'end') {
@@ -90,6 +92,7 @@ if (from === 1 && to === 604) {
 }
 if (building) {
   await writeFile(`${staging}/chapters.json`, JSON.stringify(chapters))
+  await writeFile(`${staging}/ayah-pages.json`, JSON.stringify(ayahPages))
   await writeFile(`${staging}/manifest.json`, JSON.stringify({ pages: 604, ayahs: endings.size, records: wordIds.size, source: api, generatedAt: new Date().toISOString() }))
   await rm('.mushaf-build', { recursive: true, force: true })
   await rename(staging, '.mushaf-build')

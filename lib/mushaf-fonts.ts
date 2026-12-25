@@ -1,6 +1,8 @@
 import type { ProofPage } from './typography-proof'
 
-const fontOrigin = 'https://verses.quran.foundation/fonts/quran'
+const fontOrigin = process.env.NEXT_PUBLIC_MUSHAF_FONT_VERSION
+  ? `/fonts/quran/${process.env.NEXT_PUBLIC_MUSHAF_FONT_VERSION}`
+  : 'https://verses.quran.foundation/fonts/quran'
 const loadedFonts = new Map<string, Promise<void>>()
 
 function loadFont(family: string, url: string) {

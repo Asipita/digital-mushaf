@@ -11,6 +11,8 @@ test('build bootstrap loads its explicit env dependency in native ESM without Ne
   const fixture = mkdtempSync(join(tmpdir(), 'mushaf-bootstrap-'))
   try {
     mkdirSync(join(fixture, 'scripts'))
+    mkdirSync(join(fixture, '.mushaf-build'))
+    writeFileSync(join(fixture, '.mushaf-build', 'fonts.json'), JSON.stringify({ version: 'test-font-version' }))
     mkdirSync(join(fixture, 'node_modules', '@next'), { recursive: true })
     // Only the explicitly declared environment package is installed here.
     // Compiler, source-fetch and Next subprocesses are recorded, not run.
@@ -35,7 +37,9 @@ test('build bootstrap loads its explicit env dependency in native ESM without Ne
         assert.deepEqual(calls, [
           ['node_modules/typescript/bin/tsc', '--project', 'tsconfig.source.json'],
           ['scripts/check-reader-source.mjs', '--build'],
+          ['scripts/prepare-reader-fonts.mjs'],
           ['node_modules/next/dist/bin/next', 'build'],
+          ['scripts/prepare-offline.mjs'],
         ])
         console.log('Bootstrap passed')
       })
