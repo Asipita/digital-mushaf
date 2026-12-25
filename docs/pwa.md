@@ -1,90 +1,110 @@
-# Installable PWA and offline connection notice
+# Installable PWA and complete offline reading
 
-22 December 2026. This change implements installation and an offline fallback.
-It does not implement offline Quran reading or content downloads.
+25 December 2026. The index provides **About → Offline reading → Download
+complete mushaf**. Installation and downloading are independent. No automatic
+corpus download or new reader controls are added.
 
-## Application identity
+## Installation
 
-- Static manifest: `/site.webmanifest`, linked globally from `_document.tsx`.
-- Name: Digital Mushaf; short name: Mushaf; stable ID, scope and start URL: `/`.
-- Standalone display with the reading canvas's paper colour.
-- 192px and 512px PNG icons, an opaque 512px maskable icon, and a 180px Apple
-  touch icon. All reproduce the existing `public/favicon.svg` artwork.
-- Regenerate the PNGs with `python3 scripts/generate-pwa-icons.py` (requires
-  ImageMagick). The glyph fits within the maskable icon's central safe circle.
+The root-scoped manifest opens the index as Digital Mushaf in a standalone
+window. Icons reproduce the existing favicon, with 192/512px PNGs, a maskable
+512px icon and a 180px Apple touch icon. The About section offers the native
+install prompt where available and browser-menu instructions otherwise.
+Worker registration requires production and HTTPS (loopback is permitted).
 
-The index About section offers Install app when `beforeinstallprompt` is
-available. Otherwise it gives browser-menu instructions, including Share → Add
-to Home Screen for iPhone/iPad. Installed standalone windows hide this control.
-There is no automatic application install modal or change to the reading screen.
+New workers wait for open app windows to close. An explicit **Update app** action
+on the index can activate a waiting worker and reload that window. Reading
+windows are never automatically reloaded. No installation modal is added.
 
-## Worker and cache policy
+## Build inventory
 
-`PwaRegistration` registers `/sw.js` only in a production secure context, after
-window load, using `updateViaCache: 'none'`. Registration failure leaves online
-reading usable. HTTPS is required except for localhost/loopback development.
+`pnpm build` runs the validated source import, downloads 604 page WOFF2 fonts and
+the surah-name font, and generates every reading page and the index. Font files
+must have a WOFF2 signature and matching declared length. Transfer failures have
+bounded retries; a failure stops the build. A local ignored font cache permits
+reuse. Production font paths contain a fingerprint of the complete font set;
+development still uses the upstream CDN.
 
-The worker precaches only `/offline.html`, its CSS/JavaScript, and the app icons.
-This is a fixed allowlist. Document requests always go to the network and are
-never added to the cache. Only rejected network requests receive the cached
-connection notice; HTTP errors pass through unchanged. API, Next.js data/assets,
-external requests and non-GET requests are not intercepted. The manifest remains
-network-only so installation metadata can refresh independently.
+The final build step creates `public/offline-manifest.json` with the build ID,
+byte sizes and SHA-256 fingerprints of all 605 documents (index + 604 pages),
+their Next.js data files, compiled static assets, local fonts and fallback/icons.
+The validated source also supplies a 6,236-ayah page lookup for old saved links.
+Generated font files and inventories are ignored by Git. The inventory is
+served without HTTP caching; content-versioned font paths are immutable.
 
-No Quran HTML, word records, glyph fonts, full edition or reading history is
-written to the service-worker cache. A reader already open in memory may still
-be visible while offline. The reader now prepares its two adjacent static pages
-and fonts in memory, so a prepared turn may also work during that visit. This
-is not a full offline download or a guarantee after closing/reloading the app.
-Unprepared pages and fonts still need a connection. Existing client-navigation
-failure handling may retain the current page with Retry.
+## Download behaviour
 
-Fallback navigation preserves the requested URL. Try again reloads it; when the
-connection notice is opened directly, Retry goes home. An `online` event retries
-only the notice, never an active reading page. Local reading-state keys are not
-modified by the fallback.
+The index shows the complete download size before the user starts. It checks
+available quota when the browser exposes it and requests persistent storage.
+Four resources download concurrently. Every response must succeed and match its
+expected size and fingerprint before being cached. Downloads are resumable:
+completed resources stay stored through interruption or worker termination.
+Pause aborts active transfers; Resume checks the current inventory and skips
+already verified files. Quota failures have a specific message. The user is told
+to keep the app open until completion; mobile browsers may suspend background
+work, so completion in the background is not promised.
 
-The cache is versioned under `digital-mushaf-shell-`. Bump the worker cache name
-when changing cached assets. New workers wait naturally for existing app windows
-to close; there is no forced `skipWaiting`, controller-change reload, or reading
-interruption. Activation removes only obsolete caches in this namespace and
-claims clients. If cached notice content is evicted, a small built-in connection
-message is still available.
+Only after all listed resources are stored does a single control record publish
+the edition as complete. A previous complete edition remains available during
+an update or failed replacement. Obsolete editions are removed after successful
+publication. Removing the offline download deletes only this feature's caches,
+leaving reading progress, preferences, bookmarks and unrelated caches intact.
 
-The worker script is served without HTTP caching, with explicit root scope and
-a same-origin script policy. It does not import third-party worker code.
+The ready status checks every expected cache key on reopening/focusing the index.
+Missing resources clear the ready claim and can be repaired with Resume. Browser
+eviction, clearing site data and private browsing can limit retention; persistent
+storage is best effort and does not override an explicit user deletion.
+
+## Offline navigation and version consistency
+
+Navigation is network-first, with cached edition documents used after network
+failure or server errors. Immutable assets, matching-build Next.js JSON and
+fonts use the completed edition cache first. Query strings on static data
+requests are normalized; HEAD freshness checks work without a connection.
+New-build JSON is never substituted with old-build JSON. If an open newer app
+loses its connection while the downloaded edition is older, a failed route-data
+request can fall back to a full navigation into the coherent older edition.
+
+All 604 page URLs, the index, its search/navigation and saved-page controls work
+without a server. Old chapter/ayah document URLs use a cached small resolver
+which preserves their query or fragment and resolves through the validated
+offline ayah map. No ayah or page is guessed. Online lookup routes retain their
+normal server behaviour. API requests, external URLs and writes are untouched.
+
+Without a complete edition, failed navigations retain the connection notice.
+The small notice/icon cache is installed automatically; the corpus is opt-in.
+The worker contains no third-party code and uses the same-origin assets only.
 
 ## Verification
 
-Worker tests execute the actual `public/sw.js` against an in-memory worker/cache
-harness. They cover installation, non-disruptive updates, scoped cleanup, offline
-navigation, HTTP-error passthrough, cache eviction, and exclusions for Quran data,
-fonts, APIs and Next.js requests. Manifest tests verify actual PNG dimensions,
-file references and the maskable icon's solid background.
+Worker tests execute the actual script with a cache/network harness. They cover
+every page, JSON file and font after a simulated cold worker restart; query/HEAD
+handling; mismatched build IDs; interrupted/corrupt downloads; resume; missing
+files; quota exhaustion; pause; removal; and atomic replacement. A separate test
+checks legacy ayah query/fragment precedence and missing references.
 
-Verification completed:
+All 68 tests, type checking, lint and the production build pass. The generated
+inventory has 1,851 resources, approximately 112.2 MiB (113 MB displayed). An
+HTTP check fetched every resource and verified its exact size and fingerprint,
+including all 605 self-hosted fonts. Dynamic-route chunk filenames are URL
+encoded to match browser requests, with compatible cache lookup for literal
+names. The regression suite covers both forms.
 
-- All 62 tests, type checking, ESLint and the production build pass.
-- Production HTTP checks confirm one global manifest link on the index, a
-  reading page and a legacy surah route; manifest MIME type, all icon/fallback
-  resources, and the worker's scope/cache/security headers pass.
-- The in-app browser displays install guidance inside Index → About and opens
-  the normal reader successfully.
-- With the production server stopped, both unread `/page/604` and previously
-  read `/page/3` display the styled cached connection notice at their original
-  URLs. Retry while disconnected retains that destination.
-- After restarting the server, Retry restores `/page/3` and its working page
-  controls. No local reading-state keys were cleared.
+The production browser upgraded from the old fallback-only worker through the
+explicit Update app action, completed the full download, then removed and
+re-downloaded it while preserving the original Page 3 reading place. With all
+app tabs closed and the production server stopped, a fresh tab opened page 604
+with correct Arabic typography, turned to page 603, and resolved `/2#ayah-255`
+to page 42 and its ayah anchor. Index search, page jump back to page 3, and the
+ready status also worked offline. The mobile 390 × 844 layout has no horizontal
+document overflow. The production preview was restarted afterwards.
 
-Platform installation on physical iOS/Android devices and the native Chromium
-install prompt still require a manual check. No hosted deployment was made.
+These are browser/runtime and structural checks, not independent religious or
+full-edition visual review. Native installation, OS storage eviction and mobile
+background suspension still need physical-device coverage.
 
-## Sources
+## References
 
-- [MDN: Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)
-- [MDN: Installation controls](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt)
-- [MDN: Offline operation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation)
-- [Next.js: PWA guide](https://nextjs.org/docs/app/guides/progressive-web-apps)
-
-This repository retains its existing Pages Router; no framework migration or
-PWA caching package was introduced.
+- [MDN CacheStorage](https://developer.mozilla.org/en-US/docs/Web/API/CacheStorage)
+- [MDN persistent storage](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist)
+- [MDN service worker messages](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/message_event)

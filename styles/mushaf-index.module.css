@@ -123,6 +123,8 @@
 .footer details p { margin-bottom: 12px; }
 .footer h3 { margin: 16px 0 8px; font-size: 13px; font-weight: 500; color: var(--text); }
 .footer section button { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+.footer section > div { display: flex; gap: 20px; flex-wrap: wrap; }
+.footer progress { display: block; width: 100%; margin-block: 8px; accent-color: var(--focus); }
 
 .canvas :is(a, button, input, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 @media (hover: hover) { .surahs a:hover, .saved a:hover, .iconButton:hover { background: var(--paper); } }

@@ -61,7 +61,8 @@ generates all 604 page routes and the index. Incomplete source data fails the
 build. Generated source snapshots in `.mushaf-build` and compiler output in
 `.mushaf-tools` are ignored by Git. Each build fetches a fresh edition; content
 updates require rebuilding. Published reading pages need no live Quran API
-request, but page fonts still come from the Quran Foundation CDN. Development
+request. The build validates and self-hosts all 604 QCF V2 page fonts and the
+surah-name font, using content-versioned URLs. Development
 continues to use live source data, and Next.js route prefetching runs only in
 production; use `pnpm build` then `pnpm start` to check page-turn performance.
 Legacy ayah lookup routes still use the live API. Authenticated source
@@ -98,12 +99,20 @@ through supporting browsers; the index's About section provides an install
 button when the browser offers a prompt, plus menu instructions otherwise.
 HTTPS is required outside localhost/loopback development.
 
-Production registers `/sw.js` after loading. It retains only the connection
-notice and its static assets. Failed document navigation shows an offline page
-with Retry; reconnecting retries the original destination. Quran pages, API
-responses, Next.js bundles/data and Quran fonts are not stored by this worker.
-Full offline reading remains future work. Existing reading state stays in its
-current storage keys.
+Production registers `/sw.js` after loading. Open **Index → About → Offline
+reading**, then select **Download complete mushaf**. The size is shown before
+downloading. Wait for **All 604 pages and their fonts are available offline**;
+the app can then reopen, search the index and turn to any page without a
+connection. Installation and the full download are separate actions.
+
+Downloads include every reading document/data file, fonts, and app assets.
+They can pause/resume or be removed without deleting reading progress or marked
+pages. Resources are verified against the build inventory before storage. An
+update keeps the previous complete edition until the replacement is complete.
+The browser may evict data under storage pressure; the app requests persistent
+storage and checks completeness when the index reopens. Clearing browser data
+removes the download. Before downloading, offline navigation shows a connection
+notice. Existing reading-state keys remain unchanged.
 
 Test using `pnpm build` and `pnpm start`; worker registration is disabled in
 development. See [PWA implementation and checks](docs/pwa.md). Development and

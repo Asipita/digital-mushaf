@@ -89,7 +89,11 @@ cache, have timeouts and bounded retries for transient errors. A source failure
 stops the build; it never produces a page containing null or partial content.
 The snapshot and parser output are ignored by Git. Next.js emits HTML and JSON
 for every page with `fallback: false` and no revalidation. Updates require a new
-build; no full-edition object is sent to a reader. Page fonts remain on the CDN.
+build; no full-edition object is sent as page props. Production fonts are
+downloaded and validated during the build, then self-hosted at content-versioned
+URLs. Development retains the font CDN. The post-build inventory includes every
+reading document, data file, compiled asset and font for the opt-in full offline
+download described in [PWA implementation](pwa.md).
 
 Development previews and legacy ayah lookup still use live requests. Their raw
 responses remain in process memory for 30 seconds; common metadata/opening text
@@ -248,8 +252,8 @@ was returned to 100% and its original reading place.
 
 Native touch injection is unavailable in the current browser tools. The swipe
 math and feedback state are tested; physical-phone animation, scrolling and
-pinch-zoom feel still need a device check. These changes do not add a full
-offline corpus or cache fonts in the service worker.
+pinch-zoom feel still need a device check. Full offline reading was subsequently
+added through the explicit index download; see [PWA implementation](pwa.md).
 
 ## Remaining release work
 

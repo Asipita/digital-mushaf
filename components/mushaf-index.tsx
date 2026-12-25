@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import { Seo } from './seo'
 import { PwaInstall } from './pwa-install'
+import { OfflineReading } from './offline-reading'
 import type { ReaderChapter } from '@/lib/typography-proof'
 import { defaultReaderState, LegacyBookmark, loadReaderState, normalizeReaderSearch, parsePage, ReaderState, saveReaderState } from '@/lib/reader-state'
 import palette from '@/styles/page-reader.module.css'
@@ -158,6 +159,7 @@ export function MushafIndex({ chapters, unavailable }: MushafIndexProps) {
             <p>Quran text and fonts provided by <a href="https://quran.foundation/" target="_blank" rel="noreferrer">Quran Foundation</a>. Layout comparison: <a href="https://qul.tarteel.ai/mushaf_layouts/1" target="_blank" rel="noreferrer">QUL / Tarteel</a>. Calligraphy by King Fahd Glorious Quran Printing Complex.</p>
             <p>Full-edition visual review is ongoing. The An-Nisā heading follows the reference scans.</p>
             <PwaInstall />
+            <OfflineReading />
           </details>
         </footer>
       </div>

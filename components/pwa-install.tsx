@@ -49,6 +49,6 @@ export function PwaInstall() {
     {prompt && <button type="button" onClick={() => void install()} disabled={installing}>{installing ? 'Opening install…' : 'Install app'}</button>}
     {failed && <p role="status">The install prompt could not open. You can use your browser menu instead.</p>}
     {!prompt && <p>Use your browser’s Install app or Add to Home Screen action. On iPhone or iPad, open Share, then Add to Home Screen.</p>}
-    <p>Reading requires an internet connection. Offline reading is not available yet.</p>
+    <p>For reading without a connection, download the complete mushaf below.</p>
   </section>
 }
